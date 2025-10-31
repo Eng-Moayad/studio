@@ -16,7 +16,7 @@ import {
   Laptop,
   Globe,
   HardHat,
-  Tractor,
+  Car,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -82,7 +82,7 @@ const workLocationRatios = [
   { value: "mostly_office", label: "غالبًا داخل المكتب (أكثر من 70 %)", icon: Laptop },
   { value: "balanced", label: "متوازن (50 % داخل / 50 % خارج)", icon: Home },
   { value: "mostly_remote", label: "غالبًا خارج المكتب", icon: Globe },
-  { value: "full_field", label: "ميداني بالكامل", icon: Tractor }, // Changed from Tractor
+  { value: "full_field", label: "ميداني بالكامل", icon: Car },
 ];
 
 const departments = [
@@ -482,7 +482,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                 />
             </section>
 
-            <CardFooter className="p-0 pt-8">
+            <CardFooter className="flex-col p-0 pt-8">
               <Button
                 type="submit"
                 className="w-full text-lg py-6 bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
@@ -493,6 +493,9 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                 )}
                 إرسال الاستبيان
               </Button>
+              <p className="text-xs text-gray-400 mt-4">
+                تصميم مسؤول الجودة مؤيد عام 2025
+              </p>
             </CardFooter>
           </form>
         </Form>
