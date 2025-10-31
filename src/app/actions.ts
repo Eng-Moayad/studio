@@ -2,13 +2,14 @@
 'use server';
 
 import { z } from 'zod';
-import { db } from '@/lib/firebase';
+import { initializeFirebase } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { generateTargetedSuggestions } from '@/ai/flows/generate-targeted-suggestions';
 import { surveySchema } from '@/lib/definitions';
 
 export async function submitSurvey(data: z.infer<typeof surveySchema>) {
   try {
+    const { firestore } = initializeFirebase();
     // If the user provided suggestions, run the GenAI flow.
     // The result of this is for the company's analysis, not displayed to the user.
     if (data.suggestions && data.suggestions.trim().length > 0) {
@@ -33,7 +34,7 @@ export async function submitSurvey(data: z.infer<typeof surveySchema>) {
     };
     
     // The responses will be saved in the 'employeeSatisfaction2025' collection.
-    await addDoc(collection(db, 'employeeSatisfaction2025'), docData);
+    await addDoc(collection(firestore, 'employeeSatisfaction2025'), docData);
     
     return { success: true };
   } catch (error) {
