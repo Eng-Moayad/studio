@@ -240,15 +240,8 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
             <section className="space-y-6">
               <h2 className="text-xl font-semibold text-white">2. الرضا الوظيفي</h2>
               {satisfactionQuestions.map((q, index) => (
-                <FormField
-                  key={q.id}
-                  control={form.control}
-                  name={`satisfaction.${q.id}`}
-                  render={({ field }) => (
-                    <FormItem className="space-y-3 rounded-lg border p-4 border-primary/30">
-                      <FormLabel className="text-base text-white">{`${index + 1}. ${
-                        q.label
-                      }`}</FormLabel>
+                <div key={q.id} className="rounded-lg border p-4 border-primary/30 space-y-3">
+                   <p className="text-base text-white">{`${index + 1}. ${q.label}`}</p>
                       <div className="grid sm:grid-cols-2 gap-4">
                         <FormField
                           control={form.control}
@@ -314,9 +307,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                           )}
                         />
                       </div>
-                    </FormItem>
-                  )}
-                />
+                    </div>
               ))}
             </section>
 
@@ -483,5 +474,3 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
     </Card>
   );
 }
-
-    
