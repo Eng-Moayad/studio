@@ -1,0 +1,120 @@
+/**
+ * @fileOverview Firestore Security Rules for the Job Satisfaction Survey application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for employee data and surveys,
+ * while allowing public read access to survey questions.  Data is nested under
+ * /employees/{employeeId} to ensure that only the authenticated user can access their own data.
+ *
+ * Data Structure:
+ * - /employees/{employeeId}: Stores employee profiles, accessible only to the employee.
+ * - /employees/{employeeId}/surveys/{surveyId}: Stores job satisfaction surveys for each employee,
+ *   accessible only to the employee.
+ * - /survey_questions/{questionId}: Stores survey questions, publicly readable.
+ * - /employees/{employeeId}/surveys/{surveyId}/responses/{responseId}: Stores survey responses,
+ *   accessible only to the employee.
+ *
+ * Key Security Decisions:
+ * - Employees can only access their own data (surveys, responses).
+ * - Survey questions are publicly readable.
+ * - Listing surveys or responses is restricted to the owning employee.
+ * - No user listing is allowed.
+ *
+ * Denormalization for Authorization:
+ * The data model is designed to avoid the need for `get()` calls in security rules.
+ * Employee ownership is enforced via path-based rules, meaning the `employeeId` in the path
+ * is always checked against `request.auth.uid`.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Enforces access control for employee profiles. Only the employee can read or write their own profile.
+     * @path /employees/{employeeId}
+     * @allow (get, update, delete) User with ID 'employeeId' can access their own profile.
+     *   Example: auth.uid = 'employee123', request to /employees/employee123.
+     * @allow (create) User with ID 'employeeId' can create their profile if it doesn't exist.
+     *   Example: auth.uid = 'employee123', request to create /employees/employee123.
+     * @deny (get, update, delete) User with ID 'anotherUser' cannot access 'employee123' profile.
+     *   Example: auth.uid = 'anotherUser', request to /employees/employee123.
+     * @principle Enforces document ownership for reads and writes, allows self-creation.
+     */
+    match /employees/{employeeId} {
+      function isOwner(employeeId) {
+        return request.auth.uid == employeeId;
+      }
+      function isExistingOwner(employeeId) {
+        return isOwner(employeeId) && resource != null;
+      }
+
+      allow get: if isOwner(employeeId);
+      allow list: if false;
+      allow create: if isOwner(employeeId);
+      allow update: if isExistingOwner(employeeId);
+      allow delete: if isExistingOwner(employeeId);
+    }
+
+    /**
+     * @description Enforces access control for employee surveys. Only the employee can create, read, update, or delete their own surveys.
+     * @path /employees/{employeeId}/surveys/{surveyId}
+     * @allow (get, create, update, delete) User with ID 'employeeId' can access their own surveys.
+     *   Example: auth.uid = 'employee123', request to /employees/employee123/surveys/survey001.
+     * @deny (get, create, update, delete) User with ID 'anotherUser' cannot access 'employee123' surveys.
+     *   Example: auth.uid = 'anotherUser', request to /employees/employee123/surveys/survey001.
+     * @principle Enforces document ownership for reads and writes.
+     */
+    match /employees/{employeeId}/surveys/{surveyId} {
+      function isOwner(employeeId) {
+        return request.auth.uid == employeeId;
+      }
+      function isExistingOwner(employeeId) {
+        return isOwner(employeeId) && resource != null;
+      }
+
+      allow get: if isOwner(employeeId);
+      allow list: if isOwner(employeeId);
+      allow create: if isOwner(employeeId);
+      allow update: if isExistingOwner(employeeId);
+      allow delete: if isExistingOwner(employeeId);
+    }
+
+    /**
+     * @description Allows public read access to survey questions.
+     * @path /survey_questions/{questionId}
+     * @allow (get, list) Any user can read survey questions.
+     *   Example: Any authenticated or unauthenticated user can access /survey_questions/question001.
+     * @deny (create, update, delete) No user can create, update, or delete survey questions.
+     *   Example: Any authenticated user cannot create a survey question.
+     * @principle Allows public read access, restricts write access.
+     */
+    match /survey_questions/{questionId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Enforces access control for survey responses. Only the employee can create, read, update, or delete their own responses.
+     * @path /employees/{employeeId}/surveys/{surveyId}/responses/{responseId}
+     * @allow (get, create, update, delete) User with ID 'employeeId' can access their own responses.
+     *   Example: auth.uid = 'employee123', request to /employees/employee123/surveys/survey001/responses/response001.
+     * @deny (get, create, update, delete) User with ID 'anotherUser' cannot access 'employee123' responses.
+     *   Example: auth.uid = 'anotherUser', request to /employees/employee123/surveys/survey001/responses/response001.
+     * @principle Enforces document ownership for reads and writes.
+     */
+    match /employees/{employeeId}/surveys/{surveyId}/responses/{responseId} {
+      function isOwner(employeeId) {
+        return request.auth.uid == employeeId;
+      }
+      function isExistingOwner(employeeId) {
+        return isOwner(employeeId) && resource != null;
+      }
+
+      allow get: if isOwner(employeeId);
+      allow list: if isOwner(employeeId);
+      allow create: if isOwner(employeeId);
+      allow update: if isExistingOwner(employeeId);
+      allow delete: if isExistingOwner(employeeId);
+    }
+  }
+}

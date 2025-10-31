@@ -1,0 +1,216 @@
+{
+  "entities": {
+    "Employee": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Employee",
+      "type": "object",
+      "description": "Represents an employee and their core information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Employee entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the employee."
+        },
+        "department": {
+          "type": "string",
+          "description": "The department the employee belongs to."
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "The employee's job title within the company."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "department",
+        "jobTitle"
+      ]
+    },
+    "JobSatisfactionSurvey": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobSatisfactionSurvey",
+      "type": "object",
+      "description": "Represents an employee's responses to the job satisfaction survey.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the JobSatisfactionSurvey entity."
+        },
+        "employeeId": {
+          "type": "string",
+          "description": "Reference to Employee. (Relationship: Employee 1:N JobSatisfactionSurvey)"
+        },
+        "satisfactionLevel": {
+          "type": "string",
+          "description": "The overall satisfaction level selected by the employee (Not satisfied, Medium, Good, Very good, Excellent)."
+        },
+        "workPeriod": {
+          "type": "string",
+          "description": "The employee's work period in the company/department."
+        },
+        "numberOfTransfers": {
+          "type": "number",
+          "description": "The number of transfers the employee has had within the company."
+        },
+        "ageGroup": {
+          "type": "string",
+          "description": "The age group the employee belongs to."
+        },
+        "suggestion": {
+          "type": "string",
+          "description": "Optional suggestion for improvement provided by the employee if they indicated dissatisfaction.",
+          "format": "string"
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "satisfactionLevel",
+        "workPeriod",
+        "numberOfTransfers",
+        "ageGroup"
+      ]
+    },
+    "SurveyQuestion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SurveyQuestion",
+      "type": "object",
+      "description": "Represents a question in the job satisfaction survey.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SurveyQuestion entity."
+        },
+        "questionText": {
+          "type": "string",
+          "description": "The text of the survey question."
+        }
+      },
+      "required": [
+        "id",
+        "questionText"
+      ]
+    },
+    "SurveyResponse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SurveyResponse",
+      "type": "object",
+      "description": "Represents a single response to a survey question within a job satisfaction survey.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SurveyResponse entity."
+        },
+        "surveyId": {
+          "type": "string",
+          "description": "Reference to JobSatisfactionSurvey. (Relationship: JobSatisfactionSurvey 1:N SurveyResponse)"
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Reference to SurveyQuestion. (Relationship: SurveyQuestion 1:N SurveyResponse)"
+        },
+        "response": {
+          "type": "boolean",
+          "description": "The employee's response to the question (Yes/No represented as true/false)."
+        }
+      },
+      "required": [
+        "id",
+        "surveyId",
+        "questionId",
+        "response"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/employees/{employeeId}",
+        "definition": {
+          "entityName": "Employee",
+          "schema": {
+            "$ref": "#/backend/entities/Employee"
+          },
+          "description": "Stores employee profiles. Includes denormalized employee information to facilitate survey access.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "The unique identifier of the employee."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/employees/{employeeId}/surveys/{surveyId}",
+        "definition": {
+          "entityName": "JobSatisfactionSurvey",
+          "schema": {
+            "$ref": "#/backend/entities/JobSatisfactionSurvey"
+          },
+          "description": "Stores job satisfaction surveys for each employee.  Nested under the employee document for ownership.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "The unique identifier of the employee."
+            },
+            {
+              "name": "surveyId",
+              "description": "The unique identifier of the job satisfaction survey."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/survey_questions/{questionId}",
+        "definition": {
+          "entityName": "SurveyQuestion",
+          "schema": {
+            "$ref": "#/backend/entities/SurveyQuestion"
+          },
+          "description": "Stores survey questions accessible globally.",
+          "params": [
+            {
+              "name": "questionId",
+              "description": "The unique identifier of the survey question."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/employees/{employeeId}/surveys/{surveyId}/responses/{responseId}",
+        "definition": {
+          "entityName": "SurveyResponse",
+          "schema": {
+            "$ref": "#/backend/entities/SurveyResponse"
+          },
+          "description": "Stores individual responses to survey questions, nested under the employee's survey.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "The unique identifier of the employee."
+            },
+            {
+              "name": "surveyId",
+              "description": "The unique identifier of the job satisfaction survey."
+            },
+            {
+              "name": "responseId",
+              "description": "The unique identifier of the survey response."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to store employee job satisfaction survey data in a secure, scalable, and easily manageable manner. It leverages path-based ownership and denormalization to ensure authorization independence and efficient querying.  The structure is segregated into collections based on entity types to maintain a homogeneous security posture, making the security rules straightforward and debuggable. \n\nSpecifically:\n\n*   `/employees/{employeeId}`: Stores employee profiles. This follows the path-based ownership model for private data.\n*   `/employees/{employeeId}/surveys/{surveyId}`: Stores individual job satisfaction surveys for each employee. This employs a hierarchical path structure, making it simple to write rules that restrict access to a survey based on employee ownership. By placing survey data within the employee's document, we automatically scope the survey data to the employee. No membership maps or additional role collections are required for access control. Security rules can easily enforce that only the authenticated user (employee) can access their own surveys.\n*   `/survey_questions/{questionId}`: Stores the survey questions. This collection holds all survey questions and is globally readable.\n*   `/employees/{employeeId}/surveys/{surveyId}/responses/{responseId}`: Stores the individual responses to questions within a survey. This nested structure helps in associating responses with specific surveys and employees, simplifying data retrieval and security management. This structure reinforces ownership from the top via path-based rules, thus ensuring security.\n\nThis design achieves Authorization Independence by leveraging the path-based ownership model. Each user owns their surveys and responses through the `/employees/{employeeId}` path. No `get()` calls are needed in the security rules to verify ownership or permissions.\n\nThis design fulfills the QAPs requirement by using structural segregation and path-based ownership, enabling secure `list` operations. For example, listing surveys under an employee is secure because only the employee has access to their own surveys.  Globally readable survey questions are stored in a dedicated collection, making it clear that these questions are publicly accessible. All survey-related data remains confined within employee documents, ensuring privacy and data protection."
+  }
+}
