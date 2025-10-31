@@ -2,20 +2,29 @@
 
 import { useState } from 'react';
 import { SurveyForm } from '@/components/survey-form';
+import { PasswordDialog } from '@/components/password-dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function Home() {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const handleSuccess = () => {
     setIsSubmitted(true);
   };
 
-  return (
-    <main className="flex min-h-screen w-full items-center justify-center p-4 sm:p-6 md:p-8 bg-[linear-gradient(135deg,_#01012e,_#0033cc)]">
-      {isSubmitted ? (
+  const handleAuthenticationSuccess = () => {
+    setIsAuthenticated(true);
+  };
+
+  const renderContent = () => {
+    if (!isAuthenticated) {
+      return <PasswordDialog onSuccess={handleAuthenticationSuccess} />;
+    }
+    if (isSubmitted) {
+      return (
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -35,9 +44,14 @@ export default function Home() {
             </CardContent>
           </Card>
         </motion.div>
-      ) : (
-        <SurveyForm onSuccess={handleSuccess} />
-      )}
+      );
+    }
+    return <SurveyForm onSuccess={handleSuccess} />;
+  }
+
+  return (
+    <main className="flex min-h-screen w-full items-center justify-center p-4 sm:p-6 md:p-8 bg-[linear-gradient(135deg,_#01012e,_#0033cc)]">
+      {renderContent()}
     </main>
   );
 }
