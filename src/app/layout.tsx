@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Istimara2025',
+  title: 'قياس الرضا الوظيفي النموذج الاولي 2025',
   description: 'استبيان الرضا الوظيفي لعام 2025',
 };
 

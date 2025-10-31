@@ -157,7 +157,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
     <Card className="w-full max-w-3xl shadow-2xl shadow-primary/20 bg-card/80 backdrop-blur-sm border-primary/20">
       <CardHeader className="text-center">
         <CardTitle className="text-3xl font-bold tracking-tight text-white">
-          Istimara2025
+          قياس الرضا الوظيفي النموذج الاولي 2025
         </CardTitle>
         <CardDescription className="text-lg text-gray-300">
           استبيان الرضا الوظيفي
@@ -283,9 +283,9 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                                 >
                                   <FormItem className="flex items-center space-x-2 space-x-reverse">
                                     <FormControl>
-                                      <RadioGroupItem value="yes" className="border-gray-300 text-primary-foreground bg-white" />
+                                      <RadioGroupItem value="yes" className="border-gray-300 text-green-500 bg-white" />
                                     </FormControl>
-                                    <FormLabel className="font-normal text-white">
+                                    <FormLabel className={`font-normal text-white transition-colors ${answerField.value === 'yes' ? 'text-green-400' : ''}`}>
                                       نعم
                                     </FormLabel>
                                   </FormItem>
@@ -293,7 +293,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                                     <FormControl>
                                       <RadioGroupItem value="no" className="border-gray-300 text-primary-foreground bg-white" />
                                     </FormControl>
-                                    <FormLabel className="font-normal text-white">
+                                    <FormLabel className={`font-normal text-white transition-colors ${answerField.value === 'no' ? 'text-green-400' : ''}`}>
                                       لا
                                     </FormLabel>
                                   </FormItem>
