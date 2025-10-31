@@ -3,8 +3,9 @@
  *
  * Core Philosophy:
  * This ruleset enforces a strict user-ownership model for employee data and surveys,
- * while allowing public read access to survey questions.  Data is nested under
+ * while allowing public read access to survey questions. Data is nested under
  * /employees/{employeeId} to ensure that only the authenticated user can access their own data.
+ * A specific rule allows anyone to submit a survey to the 'employeeSatisfaction2025' collection.
  *
  * Data Structure:
  * - /employees/{employeeId}: Stores employee profiles, accessible only to the employee.
@@ -13,10 +14,13 @@
  * - /survey_questions/{questionId}: Stores survey questions, publicly readable.
  * - /employees/{employeeId}/surveys/{surveyId}/responses/{responseId}: Stores survey responses,
  *   accessible only to the employee.
+ * - /employeeSatisfaction2025/{surveyId}: Stores anonymous survey submissions.
  *
  * Key Security Decisions:
  * - Employees can only access their own data (surveys, responses).
  * - Survey questions are publicly readable.
+ * - Anonymous users can submit surveys to the 'employeeSatisfaction2025' collection.
+ * - No user can read, update, or delete submissions from 'employeeSatisfaction2025' to protect privacy.
  * - Listing surveys or responses is restricted to the owning employee.
  * - No user listing is allowed.
  *
@@ -115,6 +119,20 @@ service cloud.firestore {
       allow create: if isOwner(employeeId);
       allow update: if isExistingOwner(employeeId);
       allow delete: if isExistingOwner(employeeId);
+    }
+
+    /**
+     * @description Allows any user to submit a survey to the anonymous collection.
+     * @path /employeeSatisfaction2025/{surveyId}
+     * @allow (create) Any user can create a new survey submission.
+     *   Example: Any user can submit a new survey.
+     * @deny (get, list, update, delete) No user can read, update, or delete survey submissions to protect privacy.
+     *   Example: A user cannot read another user's survey response.
+     * @principle Allows write-only access for anonymous submissions.
+     */
+    match /employeeSatisfaction2025/{surveyId} {
+      allow create: if true;
+      allow get, list, update, delete: if false;
     }
   }
 }
