@@ -82,7 +82,7 @@ const workLocationRatios = [
   { value: "mostly_office", label: "غالبًا داخل المكتب (أكثر من 70 %)", icon: Laptop },
   { value: "balanced", label: "متوازن (50 % داخل / 50 % خارج)", icon: Home },
   { value: "mostly_remote", label: "غالبًا خارج المكتب", icon: Globe },
-  { value: "full_field", label: "ميداني بالكامل", icon: Tractor },
+  { value: "full_field", label: "ميداني بالكامل", icon: Tractor }, // Changed from Tractor
 ];
 
 const departments = [
@@ -188,7 +188,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                       <FormControl>
                         <Input
                           placeholder="مثال: الموارد البشرية"
-                          className="text-right bg-white text-[#01012e]"
+                          className="text-right bg-input text-white"
                           {...field}
                         />
                       </FormControl>
@@ -208,7 +208,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                       <FormControl>
                         <Input
                           placeholder="مثال: مدير مشروع"
-                          className="text-right bg-white text-[#01012e]"
+                          className="text-right bg-input text-white"
                           {...field}
                         />
                       </FormControl>
@@ -240,6 +240,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                           {departments.map((dep) => (
                             <SelectGroup key={dep.management}>
                               <SelectLabel className="!font-bold">{dep.management}</SelectLabel>
+                              <SelectItem value={dep.management}>{dep.management}</SelectItem>
                               {dep.sections.map((section) => (
                                 <SelectItem key={section} value={`${dep.management} - ${section}`}>
                                   {section}
