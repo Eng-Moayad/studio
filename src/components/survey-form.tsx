@@ -18,6 +18,7 @@ import {
   HardHat,
   Car,
 } from "lucide-react";
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -52,7 +53,8 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { surveySchema } from "@/lib/definitions";
-import { submitSurvey } from "@/app/actions";
+import { useFirestore } from "@/firebase";
+import { generateTargetedSuggestions } from "@/ai/flows/generate-targeted-suggestions";
 
 const satisfactionQuestions = [
   { id: "workEnvironment", label: "هل أنت راضٍ عن بيئة عملك؟" },
@@ -116,6 +118,8 @@ type SurveyFormValues = z.infer<typeof surveySchema>;
 
 export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
   const { toast } = useToast();
+  const firestore = useFirestore();
+
   const form = useForm<SurveyFormValues>({
     resolver: zodResolver(surveySchema),
     defaultValues: {
@@ -139,16 +143,34 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
   }, [watchedSatisfaction]);
 
   async function onSubmit(data: SurveyFormValues) {
-    const result = await submitSurvey(data);
-    if (result.success) {
-      onSuccess();
-    } else {
-      toast({
-        variant: "destructive",
-        title: "حدث خطأ",
-        description:
-          result.error || "فشل إرسال الاستبيان. يرجى المحاولة مرة أخرى.",
-      });
+    try {
+        if (data.suggestions && data.suggestions.trim().length > 0) {
+        console.log('Generating AI suggestions for feedback:', data.suggestions);
+        generateTargetedSuggestions({ feedback: data.suggestions })
+            .then(aiSuggestions => {
+            console.log('AI Generated Suggestions:', aiSuggestions);
+            })
+            .catch(error => {
+            console.error("Error generating AI suggestions:", error);
+            });
+        }
+
+        const docData = {
+        ...data,
+        createdAt: serverTimestamp(),
+        };
+        
+        await addDoc(collection(firestore, 'employeeSatisfaction2025'), docData);
+        
+        onSuccess();
+    } catch (error) {
+        console.error('Error writing document to Firestore: ', error);
+        const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+        toast({
+            variant: "destructive",
+            title: "حدث خطأ",
+            description: `Failed to submit survey. ${errorMessage}`,
+        });
     }
   }
 
