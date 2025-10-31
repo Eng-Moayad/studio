@@ -173,8 +173,8 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold text-white">1. معلومات الموظف</h2>
-              <div className="grid grid-cols-1 gap-4">
+              <h2 className="text-xl font-semibold text-white">1. معلومات وظيفية</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
                   name="jobTitle"
@@ -195,8 +195,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                     </FormItem>
                   )}
                 />
-              </div>
-              <FormField
+                <FormField
                   control={form.control}
                   name="managementDepartment"
                   render={({ field }) => (
@@ -233,7 +232,9 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                     </FormItem>
                   )}
                 />
+              </div>
             </section>
+            
             <Separator />
 
             <section className="space-y-6">
@@ -434,7 +435,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                   control={form.control}
                   name="workLocationRatio"
                   render={({ field }) => (
-                    <FormItem className="space-y-3 rounded-lg border p-4 border-primary/30">
+                    <FormItem className="space-y-3 rounded-lg border p-4 mt-6 border-primary/30">
                        <FormLabel className="text-base text-white">نسبة العمل داخل المكتب وخارجه:</FormLabel>
                         <FormControl>
                           <RadioGroup
@@ -482,3 +483,5 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
     </Card>
   );
 }
+
+    
