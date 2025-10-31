@@ -31,11 +31,8 @@ export async function submitSurvey(data: z.infer<typeof surveySchema>) {
       ...data,
       createdAt: serverTimestamp(),
     };
-
-    // The user's Firestore security rules are configured to only allow writes to 
-    // documents that the user owns. As this is an anonymous survey, we need to
-    // write to a global collection, so we will use the admin SDK to bypass
-    // security rules.
+    
+    // The responses will be saved in the 'employeeSatisfaction2025' collection.
     await addDoc(collection(db, 'employeeSatisfaction2025'), docData);
     
     return { success: true };
