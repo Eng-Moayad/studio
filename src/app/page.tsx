@@ -35,12 +35,32 @@ export default function Home() {
             <CardContent className="p-10 sm:p-16">
                 <motion.div
                   initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 20 }}
+                  animate={{ scale: 1, rotate: 360 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 260,
+                    damping: 20,
+                    delay: 0.2,
+                  }}
                 >
                   <CheckCircle2 className="h-20 w-20 text-green-400 mx-auto mb-6" />
                 </motion.div>
-                <h1 className="text-3xl font-bold mb-4 text-white">شكرًا لمشاركتك في استبيان الرضا الوظيفي لعام 2025. تم حفظ بياناتك بنجاح.</h1>
+                <motion.h1 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5, duration: 0.5 }}
+                  className="text-3xl font-bold mb-4 text-white"
+                >
+                  شكرًا لك!
+                </motion.h1>
+                <motion.p 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7, duration: 0.5 }}
+                  className="text-lg text-gray-300"
+                >
+                  نقدر وقتك ومساهمتك القيمة في تحسين بيئة العمل. تم حفظ ردودك بنجاح.
+                </motion.p>
             </CardContent>
           </Card>
         </motion.div>
