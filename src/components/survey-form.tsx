@@ -119,7 +119,6 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
   const form = useForm<SurveyFormValues>({
     resolver: zodResolver(surveySchema),
     defaultValues: {
-      department: "",
       jobTitle: "",
       satisfaction: {
         workEnvironment: { answer: undefined, level: undefined },
@@ -175,27 +174,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <section className="space-y-4">
               <h2 className="text-xl font-semibold text-white">1. معلومات الموظف</h2>
-              <div className="grid md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="department"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center text-white">
-                        <Building className="ms-2 h-4 w-4" />
-                        القسم
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="مثال: الموارد البشرية"
-                          className="text-right bg-input text-white"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <div className="grid grid-cols-1 gap-4">
                 <FormField
                   control={form.control}
                   name="jobTitle"
@@ -236,10 +215,10 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                             <SelectValue placeholder="اختر الإدارة والقسم التابع له" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent className="bg-input border-border text-white">
+                        <SelectContent className="bg-popover border-border text-white">
                           {departments.map((dep) => (
                             <SelectGroup key={dep.management}>
-                              <SelectLabel className="!font-bold">{dep.management}</SelectLabel>
+                              <SelectLabel className="!font-bold text-white">{dep.management}</SelectLabel>
                               <SelectItem value={dep.management}>{dep.management}</SelectItem>
                               {dep.sections.map((section) => (
                                 <SelectItem key={section} value={`${dep.management} - ${section}`}>
@@ -318,7 +297,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                                     <SelectValue placeholder="اختر مستوى الرضا" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-input border-border text-white">
+                                <SelectContent className="bg-popover border-border text-white">
                                   {satisfactionLevels.map((level) => (
                                     <SelectItem
                                       key={level.value}
@@ -406,7 +385,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                             <SelectValue placeholder="اختر الفترة" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent className="bg-input border-border text-white">
+                        <SelectContent className="bg-popover border-border text-white">
                           {workPeriods.map((period) => (
                             <SelectItem key={period} value={period}>
                               {period}
@@ -438,7 +417,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                             <SelectValue placeholder="اختر الفئة" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent className="bg-input border-border text-white">
+                        <SelectContent className="bg-popover border-border text-white">
                           {ageGroups.map((group) => (
                             <SelectItem key={group} value={group}>
                               {group}

@@ -8,8 +8,6 @@ const satisfactionQuestionSchema = z.object({
 });
 
 export const surveySchema = z.object({
-  // name field is removed
-  department: z.string().min(1, "القسم مطلوب."),
   jobTitle: z.string().min(1, "المسمى الوظيفي مطلوب."),
 
   satisfaction: z.object({
