@@ -232,16 +232,16 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                         dir="rtl"
                       >
                         <FormControl>
-                          <SelectTrigger className="bg-white text-[#01012e]">
+                          <SelectTrigger className="bg-input text-white">
                             <SelectValue placeholder="اختر الإدارة والقسم التابع له" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent className="bg-input border-border text-white">
                           {departments.map((dep) => (
                             <SelectGroup key={dep.management}>
-                              <SelectLabel className="select-group-custom-blue-text !font-bold">{dep.management}</SelectLabel>
+                              <SelectLabel className="!font-bold">{dep.management}</SelectLabel>
                               {dep.sections.map((section) => (
-                                <SelectItem key={section} value={`${dep.management} - ${section}`} className="select-item-custom-blue-text">
+                                <SelectItem key={section} value={`${dep.management} - ${section}`}>
                                   {section}
                                 </SelectItem>
                               ))}
@@ -313,16 +313,15 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                                 dir="rtl"
                               >
                                 <FormControl>
-                                  <SelectTrigger className="bg-white text-[#01012e]">
+                                  <SelectTrigger className="bg-input text-white">
                                     <SelectValue placeholder="اختر مستوى الرضا" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent>
+                                <SelectContent className="bg-input border-border text-white">
                                   {satisfactionLevels.map((level) => (
                                     <SelectItem
                                       key={level.value}
                                       value={level.value}
-                                      className="select-item-custom-blue-text"
                                     >
                                       {level.label}
                                     </SelectItem>
@@ -366,7 +365,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                           <FormControl>
                             <Textarea
                               placeholder="اكتب اقتراحاتك هنا..."
-                              className="min-h-[120px] text-right bg-white text-[#01012e]"
+                              className="min-h-[120px] text-right bg-input text-white"
                               {...field}
                             />
                           </FormControl>
@@ -402,13 +401,13 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                         dir="rtl"
                       >
                         <FormControl>
-                          <SelectTrigger className="bg-white text-[#01012e]">
+                          <SelectTrigger className="bg-input text-white">
                             <SelectValue placeholder="اختر الفترة" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent className="bg-input border-border text-white">
                           {workPeriods.map((period) => (
-                            <SelectItem key={period} value={period} className="select-item-custom-blue-text">
+                            <SelectItem key={period} value={period}>
                               {period}
                             </SelectItem>
                           ))}
@@ -434,13 +433,13 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                         dir="rtl"
                       >
                         <FormControl>
-                          <SelectTrigger className="bg-white text-[#01012e]">
+                          <SelectTrigger className="bg-input text-white">
                             <SelectValue placeholder="اختر الفئة" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent className="bg-input border-border text-white">
                           {ageGroups.map((group) => (
-                            <SelectItem key={group} value={group} className="select-item-custom-blue-text">
+                            <SelectItem key={group} value={group}>
                               {group}
                             </SelectItem>
                           ))}
@@ -485,7 +484,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
             <CardFooter className="p-0 pt-8">
               <Button
                 type="submit"
-                className="w-full text-lg py-6 bg-white text-[#01012e] hover:bg-gray-200 font-bold"
+                className="w-full text-lg py-6 bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting && (

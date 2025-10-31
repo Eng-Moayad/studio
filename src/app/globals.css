@@ -82,7 +82,3 @@
     @apply bg-background text-foreground;
   }
 }
-
-.select-item-custom-blue-text, .select-group-custom-blue-text {
-  color: #01012e !important;
-}
