@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { SurveyForm } from '@/components/survey-form';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -20,8 +20,9 @@ export default function Home() {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
+          className="w-full max-w-2xl"
         >
-          <Card className="w-full max-w-2xl text-center overflow-hidden shadow-2xl shadow-primary/20">
+          <Card className="text-center overflow-hidden shadow-2xl shadow-primary/20 bg-card/80 backdrop-blur-sm border-primary/20">
             <CardContent className="p-10 sm:p-16">
                 <motion.div
                   initial={{ scale: 0 }}
@@ -30,10 +31,7 @@ export default function Home() {
                 >
                   <CheckCircle2 className="h-20 w-20 text-green-400 mx-auto mb-6" />
                 </motion.div>
-                <h1 className="text-3xl font-bold mb-4 text-primary-foreground">تم الإرسال بنجاح</h1>
-                <p className="text-muted-foreground text-lg">
-                  شكراً لمشاركتكم في استبيان الرضا الوظيفي. تم حفظ بياناتكم بنجاح.
-                </p>
+                <h1 className="text-3xl font-bold mb-4 text-white">شكرًا لمشاركتك في استبيان الرضا الوظيفي لعام 2025. تم حفظ بياناتك بنجاح.</h1>
             </CardContent>
           </Card>
         </motion.div>

@@ -6,14 +6,17 @@ import { useForm } from "react-hook-form";
 import { AnimatePresence, motion } from "framer-motion";
 import type { z } from "zod";
 import {
-  User,
   Building,
   Briefcase,
   PenLine,
   Loader2,
   CalendarDays,
-  Replace,
   Users,
+  Home,
+  Laptop,
+  Globe,
+  HardHat,
+  Tractor,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -42,6 +45,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
+  SelectLabel
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -72,6 +77,41 @@ const workPeriods = [
 ];
 const ageGroups = ["أقل من 25", "25-34", "35-44", "45-54", "55 أو أكبر"];
 
+const workLocationRatios = [
+  { value: "full_office", label: "داخل المكتب بالكامل", icon: Building },
+  { value: "mostly_office", label: "غالبًا داخل المكتب (أكثر من 70 %)", icon: Laptop },
+  { value: "balanced", label: "متوازن (50 % داخل / 50 % خارج)", icon: Home },
+  { value: "mostly_remote", label: "غالبًا خارج المكتب", icon: Globe },
+  { value: "full_field", label: "ميداني بالكامل", icon: Tractor },
+];
+
+const departments = [
+  {
+    management: "1️⃣ إدارة الجودة",
+    sections: ["قسم الجودة والمختبرات (أسفلت)"],
+  },
+  {
+    management: "2️⃣ إدارة السلامة والصحة المهنية",
+    sections: ["(بدون أقسام فرعية – تشمل جميع أنشطة السلامة والمواقع)"],
+  },
+  {
+    management: "3️⃣ إدارة المشاريع",
+    sections: ["قسم المشرفين", "قسم الطوارئ والصيانة", "قسم التخطيط"],
+  },
+  {
+    management: "4️⃣ إدارة الموارد البشرية",
+    sections: ["قسم شؤون الموظفين (اختياري إن وجد)"],
+  },
+  {
+    management: "5️⃣ الإدارة المالية",
+    sections: ["قسم المشتريات", "قسم المستودع"],
+  },
+  {
+    management: "6️⃣ إدارة نظم المعلومات الإدارية (IT)",
+    sections: ["(قسم مستقل يشرف على الأنظمة والدعم الفني)"],
+  },
+];
+
 type SurveyFormValues = z.infer<typeof surveySchema>;
 
 export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
@@ -79,7 +119,6 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
   const form = useForm<SurveyFormValues>({
     resolver: zodResolver(surveySchema),
     defaultValues: {
-      name: "",
       department: "",
       jobTitle: "",
       satisfaction: {
@@ -88,8 +127,9 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
         recognition: { answer: undefined, level: undefined },
       },
       workPeriod: "",
-      transfers: 0,
+      workLocationRatio: undefined,
       ageGroup: "",
+      managementDepartment: "",
       suggestions: "",
     },
   });
@@ -114,54 +154,41 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <Card className="w-full max-w-3xl shadow-2xl shadow-primary/20">
+    <Card className="w-full max-w-3xl shadow-2xl shadow-primary/20 bg-card/80 backdrop-blur-sm border-primary/20">
       <CardHeader className="text-center">
-        <CardTitle className="text-3xl font-bold tracking-tight">
+        <CardTitle className="text-3xl font-bold tracking-tight text-white">
           Istimara2025
         </CardTitle>
-        <CardDescription className="text-lg">
+        <CardDescription className="text-lg text-gray-300">
           استبيان الرضا الوظيفي
         </CardDescription>
+        <div className="pt-4 text-sm text-gray-300 max-w-xl mx-auto">
+          <p>
+            يهدف هذا الاستبيان إلى قياس مستوى الرضا الوظيفي في الشركة.
+            ولضمان السرية والقياس الصحيح للرضا، لن يتم جمع أي معلومات شخصية مثل الاسم أو رقم الهوية.
+            هذا النموذج مخصص فقط للتحليل الداخلي وتحسين بيئة العمل.
+          </p>
+        </div>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">1. معلومات الموظف</h2>
-              <div className="grid md:grid-cols-3 gap-4">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center">
-                        <User className="ms-2 h-4 w-4" />
-                        الاسم
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="الاسم الكامل"
-                          className="text-right"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <h2 className="text-xl font-semibold text-white">1. معلومات الموظف</h2>
+              <div className="grid md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="department"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center">
+                      <FormLabel className="flex items-center text-white">
                         <Building className="ms-2 h-4 w-4" />
                         القسم
                       </FormLabel>
                       <FormControl>
                         <Input
                           placeholder="مثال: الموارد البشرية"
-                          className="text-right"
+                          className="text-right bg-white text-[#01012e]"
                           {...field}
                         />
                       </FormControl>
@@ -174,14 +201,14 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                   name="jobTitle"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center">
+                      <FormLabel className="flex items-center text-white">
                         <Briefcase className="ms-2 h-4 w-4" />
                         المسمى الوظيفي
                       </FormLabel>
                       <FormControl>
                         <Input
                           placeholder="مثال: مدير مشروع"
-                          className="text-right"
+                          className="text-right bg-white text-[#01012e]"
                           {...field}
                         />
                       </FormControl>
@@ -190,19 +217,55 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                   )}
                 />
               </div>
+              <FormField
+                  control={form.control}
+                  name="managementDepartment"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="flex items-center text-white">
+                        <HardHat className="ms-2 h-4 w-4" />
+                        الإدارة / القسم
+                      </FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        dir="rtl"
+                      >
+                        <FormControl>
+                          <SelectTrigger className="bg-white text-[#01012e]">
+                            <SelectValue placeholder="اختر الإدارة والقسم التابع له" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {departments.map((dep) => (
+                            <SelectGroup key={dep.management}>
+                              <SelectLabel className="select-group-custom-blue-text !font-bold">{dep.management}</SelectLabel>
+                              {dep.sections.map((section) => (
+                                <SelectItem key={section} value={`${dep.management} - ${section}`} className="select-item-custom-blue-text">
+                                  {section}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
             </section>
             <Separator />
 
             <section className="space-y-6">
-              <h2 className="text-xl font-semibold">2. الرضا الوظيفي</h2>
+              <h2 className="text-xl font-semibold text-white">2. الرضا الوظيفي</h2>
               {satisfactionQuestions.map((q, index) => (
                 <FormField
                   key={q.id}
                   control={form.control}
                   name={`satisfaction.${q.id}`}
                   render={({ field }) => (
-                    <FormItem className="space-y-3 rounded-lg border p-4">
-                      <FormLabel className="text-base">{`${index + 1}. ${
+                    <FormItem className="space-y-3 rounded-lg border p-4 border-primary/30">
+                      <FormLabel className="text-base text-white">{`${index + 1}. ${
                         q.label
                       }`}</FormLabel>
                       <div className="grid sm:grid-cols-2 gap-4">
@@ -219,17 +282,17 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                                 >
                                   <FormItem className="flex items-center space-x-2 space-x-reverse">
                                     <FormControl>
-                                      <RadioGroupItem value="yes" />
+                                      <RadioGroupItem value="yes" className="border-gray-300 text-primary-foreground bg-white" />
                                     </FormControl>
-                                    <FormLabel className="font-normal">
+                                    <FormLabel className="font-normal text-white">
                                       نعم
                                     </FormLabel>
                                   </FormItem>
                                   <FormItem className="flex items-center space-x-2 space-x-reverse">
                                     <FormControl>
-                                      <RadioGroupItem value="no" />
+                                      <RadioGroupItem value="no" className="border-gray-300 text-primary-foreground bg-white" />
                                     </FormControl>
-                                    <FormLabel className="font-normal">
+                                    <FormLabel className="font-normal text-white">
                                       لا
                                     </FormLabel>
                                   </FormItem>
@@ -250,7 +313,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                                 dir="rtl"
                               >
                                 <FormControl>
-                                  <SelectTrigger>
+                                  <SelectTrigger className="bg-white text-[#01012e]">
                                     <SelectValue placeholder="اختر مستوى الرضا" />
                                   </SelectTrigger>
                                 </FormControl>
@@ -259,6 +322,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                                     <SelectItem
                                       key={level.value}
                                       value={level.value}
+                                      className="select-item-custom-blue-text"
                                     >
                                       {level.label}
                                     </SelectItem>
@@ -287,7 +351,7 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                 >
                   <Separator className="my-8" />
                   <section className="space-y-4">
-                    <h2 className="text-xl font-semibold">
+                    <h2 className="text-xl font-semibold text-white">
                       اقتراحات للتحسين
                     </h2>
                     <FormField
@@ -295,18 +359,18 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                       name="suggestions"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center">
+                          <FormLabel className="flex items-center text-white">
                             <PenLine className="ms-2 h-4 w-4" />
                             بناءً على إجاباتك، ما هي اقتراحاتك لتحسين بيئة العمل؟
                           </FormLabel>
                           <FormControl>
                             <Textarea
                               placeholder="اكتب اقتراحاتك هنا..."
-                              className="min-h-[120px] text-right"
+                              className="min-h-[120px] text-right bg-white text-[#01012e]"
                               {...field}
                             />
                           </FormControl>
-                          <FormDescription>
+                          <FormDescription className="text-gray-400">
                              يساعدنا رأيك في تطوير بيئة العمل.
                           </FormDescription>
                           <FormMessage />
@@ -321,14 +385,14 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
             <Separator />
 
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">3. معلومات إضافية</h2>
-              <div className="grid md:grid-cols-3 gap-4">
+              <h2 className="text-xl font-semibold text-white">3. معلومات إضافية</h2>
+              <div className="grid md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
                   name="workPeriod"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center">
+                      <FormLabel className="flex items-center text-white">
                         <CalendarDays className="ms-2 h-4 w-4" />
                         فترة العمل بالشركة
                       </FormLabel>
@@ -338,13 +402,13 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                         dir="rtl"
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="bg-white text-[#01012e]">
                             <SelectValue placeholder="اختر الفترة" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {workPeriods.map((period) => (
-                            <SelectItem key={period} value={period}>
+                            <SelectItem key={period} value={period} className="select-item-custom-blue-text">
                               {period}
                             </SelectItem>
                           ))}
@@ -354,32 +418,13 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="transfers"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center">
-                        <Replace className="ms-2 h-4 w-4" />
-                        عدد التنقلات
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          className="text-right"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                
                 <FormField
                   control={form.control}
                   name="ageGroup"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center">
+                      <FormLabel className="flex items-center text-white">
                         <Users className="ms-2 h-4 w-4" />
                         الفئة العمرية
                       </FormLabel>
@@ -389,13 +434,13 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                         dir="rtl"
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="bg-white text-[#01012e]">
                             <SelectValue placeholder="اختر الفئة" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {ageGroups.map((group) => (
-                            <SelectItem key={group} value={group}>
+                            <SelectItem key={group} value={group} className="select-item-custom-blue-text">
                               {group}
                             </SelectItem>
                           ))}
@@ -406,12 +451,41 @@ export function SurveyForm({ onSuccess }: { onSuccess: () => void }) {
                   )}
                 />
               </div>
+                <FormField
+                  control={form.control}
+                  name="workLocationRatio"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3 rounded-lg border p-4 border-primary/30">
+                       <FormLabel className="text-base text-white">نسبة العمل داخل المكتب وخارجه:</FormLabel>
+                        <FormControl>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"
+                          >
+                            {workLocationRatios.map((ratio) => (
+                              <FormItem key={ratio.value}>
+                                <FormControl>
+                                  <RadioGroupItem value={ratio.value} className="sr-only" />
+                                </FormControl>
+                                <FormLabel className={`flex flex-col items-center justify-center p-4 rounded-md cursor-pointer border-2 transition-colors ${field.value === ratio.value ? 'border-primary bg-primary/20' : 'border-gray-600 bg-transparent hover:bg-primary/10'}`}>
+                                  <ratio.icon className="h-8 w-8 mb-2 text-white" />
+                                  <span className="text-center text-sm text-white">{ratio.label}</span>
+                                </FormLabel>
+                              </FormItem>
+                            ))}
+                          </RadioGroup>
+                        </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
             </section>
 
             <CardFooter className="p-0 pt-8">
               <Button
                 type="submit"
-                className="w-full text-lg py-6"
+                className="w-full text-lg py-6 bg-white text-[#01012e] hover:bg-gray-200 font-bold"
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting && (

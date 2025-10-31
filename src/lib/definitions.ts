@@ -8,7 +8,7 @@ const satisfactionQuestionSchema = z.object({
 });
 
 export const surveySchema = z.object({
-  name: z.string().min(1, "الاسم الكامل مطلوب."),
+  // name field is removed
   department: z.string().min(1, "القسم مطلوب."),
   jobTitle: z.string().min(1, "المسمى الوظيفي مطلوب."),
 
@@ -19,8 +19,9 @@ export const surveySchema = z.object({
   }),
 
   workPeriod: z.string().min(1, "يرجى تحديد فترة العمل."),
-  transfers: z.coerce.number({invalid_type_error: "الرجاء إدخال رقم."}).min(0, "يجب أن يكون عدد التنقلات 0 أو أكثر."),
+  workLocationRatio: z.string({ required_error: "يرجى تحديد نسبة العمل." }).min(1, "يرجى تحديد نسبة العمل."),
   ageGroup: z.string().min(1, "يرجى تحديد الفئة العمرية."),
+  managementDepartment: z.string({ required_error: "يرجى تحديد الإدارة/القسم." }).min(1, "يرجى تحديد الإدارة/القسم."),
 
   suggestions: z.string().optional(),
 });
