@@ -93,8 +93,8 @@ service cloud.firestore {
      * @principle Allows public read access, restricts write access.
      */
     match /survey_questions/{questionId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
 
     /**
@@ -132,7 +132,7 @@ service cloud.firestore {
      */
     match /employeeSatisfaction2025/{surveyId} {
       allow create: if true;
-      allow get, list, update, delete: if false;
+      allow read, update, delete: if false;
     }
   }
 }
